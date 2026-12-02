@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Stunting Balita Indonesia — Knowledge-Based Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+            <rect x="9" y="3" width="6" height="5"></rect>
+            <rect x="3" y="16" width="6" height="5"></rect>
+            <rect x="15" y="16" width="6" height="5"></rect>
+            <path d="M12 8v4"></path>
+            <path d="M6 16v-4h12v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="site-title">Cek Stunting Balita Indonesia</h1>
+          <p class="site-subtitle">Knowledge-Based Learning &middot; Decision Tree (Balita 0&ndash;60 Bulan)</p>
+        </div>
+      </div>
+
+      <div class="accuracy-badge" aria-live="polite" title="Akurasi model pada 1.200 data uji balita">
+        <span class="accuracy-label">Akurasi Uji</span>
+        <strong id="header-accuracy" class="tabular-nums">&mdash;</strong>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="Navigasi halaman utama">
+      <button class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="page-cek" id="tab-cek" data-page="cek">
+        <span>1. Cek Balita</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="page-ai" id="tab-ai" data-page="ai">
+        <span>2. Otak AI &amp; Akurasi</span>
+        <span id="tab-rule-count" class="tab-pill tabular-nums">0 aturan</span>
+      </button>
+    </nav>
+
+    <div id="global-alert" class="alert-banner" role="alert" hidden></div>
+
+    <main>
+      <!-- HALAMAN 1: CEK BALITA -->
+      <section id="page-cek" class="page-panel is-active" role="tabpanel" aria-labelledby="tab-cek">
+        <div class="cek-grid">
+          <div class="neo-card">
+            <div class="card-head">
+              <h2>Isi 3 Data Balita</h2>
+              <p>Cukup pilih jenis kelamin, umur, dan tinggi badan balita lalu klik tombol hijau lime.</p>
+            </div>
+
+            <form id="predict-form" class="stunting-form" novalidate>
+              <div class="input-block">
+                <span class="input-label">1. Jenis Kelamin</span>
+                <div class="gender-group" role="group" aria-label="Pilih jenis kelamin balita">
+                  <button type="button" class="gender-btn is-selected" data-gender="1" aria-pressed="true">Laki-laki</button>
+                  <button type="button" class="gender-btn" data-gender="0" aria-pressed="false">Perempuan</button>
+                </div>
+              </div>
+
+              <div class="input-block">
+                <div class="label-row">
+                  <label class="input-label" for="input-age">2. Umur Balita</label>
+                  <span class="unit-tag">0 &ndash; 60 bulan</span>
+                </div>
+                <div class="num-slider-row">
+                  <input id="input-age" name="age_months" type="number" min="0" max="60" step="1" value="24" class="num-input tabular-nums" required />
+                  <input id="slider-age" type="range" min="0" max="60" step="1" value="24" class="neo-slider" aria-label="Geser umur balita dalam bulan" />
+                </div>
+              </div>
+
+              <div class="input-block">
+                <div class="label-row">
+                  <label class="input-label" for="input-height">3. Tinggi Badan</label>
+                  <span class="unit-tag">40 &ndash; 128 cm</span>
+                </div>
+                <div class="num-slider-row">
+                  <input id="input-height" name="height_cm" type="number" min="40" max="128" step="0.5" value="86" class="num-input tabular-nums" required />
+                  <input id="slider-height" type="range" min="40" max="128" step="0.5" value="86" class="neo-slider" aria-label="Geser tinggi badan balita dalam sentimeter" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="submit-btn" class="btn-neo btn-lime">
+                  <span>Cek Status Balita</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m13 5 7 7-7 7"></path>
+                  </svg>
+                </button>
+                <button type="button" id="reset-btn" class="btn-neo btn-white">Reset</button>
+              </div>
+            </form>
+
+            <div class="preset-strip">
+              <span class="mini-label">Contoh cepat (untuk demo):</span>
+              <div id="preset-bar" class="preset-bar"></div>
+            </div>
+          </div>
+
+          <div class="neo-card result-card" aria-live="polite">
+            <div class="card-head">
+              <h2>Hasil Pengecekan</h2>
+              <p>Status pertumbuhan, alasan AI, dan saran tindak lanjut muncul di sini.</p>
+            </div>
+
+            <div id="verdict-empty" class="verdict-empty">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square">
+                  <path d="M12 5v14"></path>
+                  <path d="M5 12h14"></path>
+                </svg>
+              </div>
+              <strong>Belum ada balita yang dicek.</strong>
+              <p>Isi 3 data balita di sebelah kiri lalu klik <strong>Cek Status Balita</strong> (atau pilih salah satu contoh cepat).</p>
+            </div>
+
+            <div id="verdict-body" hidden>
+              <div id="verdict-banner" class="verdict-banner">
+                <div>
+                  <span class="verdict-tag">STATUS GIZI BALITA</span>
+                  <strong id="verdict-title" class="verdict-title">&mdash;</strong>
+                </div>
+                <div class="verdict-conf">
+                  <span class="verdict-tag">KEYAKINAN AI</span>
+                  <strong id="verdict-confidence" class="tabular-nums">&mdash;</strong>
+                </div>
+              </div>
+
+              <p id="verdict-summary" class="verdict-summary"></p>
+
+              <div class="info-section">
+                <h3>Kenapa Hasilnya Begini?</h3>
+                <ol id="trace-list" class="trace-list"></ol>
+              </div>
+
+              <div class="advice-box">
+                <h3>Saran Tindak Lanjut</h3>
+                <ul id="advice-list" class="advice-list"></ul>
+              </div>
+
+              <div class="rule-box">
+                <div class="rule-box-head">
+                  <span>ATURAN AI YANG COCOK</span>
+                  <span id="matched-rule-id" class="mono-tag">R01</span>
+                </div>
+                <code id="matched-rule-text" class="rule-code"></code>
+                <p id="matched-rule-support" class="rule-note"></p>
+              </div>
+
+              <div class="result-footer">
+                <button type="button" id="view-tree-btn" class="btn-neo btn-black">
+                  <span>Lihat Jalur di Pohon AI</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m13 5 7 7-7 7"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="history-card" class="neo-card history-card" hidden>
+          <div class="history-head">
+            <h2>Riwayat Cek Sesi Ini</h2>
+            <button type="button" id="clear-history-btn" class="btn-small">Hapus Riwayat</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 2: OTAK AI & AKURASI -->
+      <section id="page-ai" class="page-panel" role="tabpanel" aria-labelledby="tab-ai" hidden>
+        <div class="ai-stack">
+          <div class="neo-card">
+            <div class="panel-header-row">
+              <div class="card-head">
+                <h2>1. Pohon Keputusan (Decision Tree)</h2>
+                <p>Jalur yang dilalui balita terakhir ditandai warna <strong>hijau lime</strong>. Klik kotak mana saja untuk melihat hitungan Entropy/Gini &amp; Gain.</p>
+              </div>
+
+              <div class="model-controls" aria-label="Pengaturan parameter Decision Tree">
+                <div>
+                  <span class="mini-label">Kriteria Split</span>
+                  <div class="seg-group" role="group" aria-label="Pilih kriteria pemisahan">
+                    <button type="button" class="seg-btn is-active" data-criterion="entropy">Entropy</button>
+                    <button type="button" class="seg-btn" data-criterion="gini">Gini</button>
+                  </div>
+                </div>
+                <div>
+                  <span class="mini-label">Kedalaman Pohon</span>
+                  <div class="seg-group" role="group" aria-label="Pilih kedalaman pohon">
+                    <button type="button" class="seg-btn" data-depth="4">4</button>
+                    <button type="button" class="seg-btn" data-depth="5">5</button>
+                    <button type="button" class="seg-btn" data-depth="6">6</button>
+                    <button type="button" class="seg-btn is-active" data-depth="7">7</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="legend-strip">
+              <span class="legend-pill"><i class="swatch sw-lime"></i>Jalur Aktif / Normal</span>
+              <span class="legend-pill"><i class="swatch sw-white"></i>Tinggi / Cabang</span>
+              <span class="legend-pill"><i class="swatch sw-gray"></i>Pendek</span>
+              <span class="legend-pill"><i class="swatch sw-black"></i>Sangat Pendek</span>
+            </div>
+
+            <div id="tree-viewport" class="tree-viewport" tabindex="0" aria-label="Area diagram pohon keputusan">
+              <svg id="tree-svg" class="tree-svg" role="img" aria-label="Diagram pohon keputusan stunting"></svg>
+            </div>
+
+            <div id="node-inspector" class="node-inspector" aria-live="polite">
+              Klik salah satu kotak di pohon keputusan atas untuk melihat jumlah balita, nilai Entropy/Gini, dan Information Gain.
+            </div>
+          </div>
+
+          <div class="neo-card">
+            <div class="panel-header-row">
+              <div class="card-head">
+                <h2>2. Basis Pengetahuan (Aturan IF&ndash;THEN)</h2>
+                <p>Aturan yang otomatis dipelajari dari data balita. Aturan yang cocok dengan pengecekan terakhir ditandai <strong>hijau lime</strong>.</p>
+              </div>
+              <div class="seg-group" role="group" aria-label="Filter aturan berdasarkan status gizi">
+                <button type="button" class="seg-btn filter-btn is-active" data-filter="all">Semua</button>
+                <button type="button" class="seg-btn filter-btn" data-filter="severely stunted">Sangat Pendek</button>
+                <button type="button" class="seg-btn filter-btn" data-filter="stunted">Pendek</button>
+                <button type="button" class="seg-btn filter-btn" data-filter="normal">Normal</button>
+                <button type="button" class="seg-btn filter-btn" data-filter="tinggi">Tinggi</button>
+              </div>
+            </div>
+
+            <div id="rules-list" class="rules-list"></div>
+            <div id="rules-empty" class="empty-state" hidden>Tidak ada aturan untuk kategori ini pada kedalaman pohon terpilih.</div>
+          </div>
+
+          <div class="neo-card">
+            <div class="card-head">
+              <h2>3. Akurasi Model &amp; Sumber Dataset</h2>
+              <p>Evaluasi dilakukan pada 20% data uji (1.200 balita) yang tidak ikut digunakan saat proses <em>learning</em>.</p>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-box stat-lime">
+                <span class="stat-label">AKURASI DATA UJI</span>
+                <strong id="m-accuracy" class="stat-val tabular-nums">&mdash;</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">DATA LATIH (80%)</span>
+                <strong id="m-train" class="stat-val tabular-nums">&mdash;</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">DATA UJI (20%)</span>
+                <strong id="m-test" class="stat-val tabular-nums">&mdash;</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">TOTAL DATASET ASLI</span>
+                <strong id="m-raw" class="stat-val tabular-nums">&mdash;</strong>
+              </div>
+            </div>
+
+            <div class="eval-grid">
+              <div>
+                <h3 class="sub-heading">Confusion Matrix (4&times;4)</h3>
+                <div class="table-wrap">
+                  <table id="cm-table" class="cm-table" aria-label="Tabel Confusion Matrix 4 kali 4"></table>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="sub-heading">Pengaruh Fitur &amp; Referensi Dataset</h3>
+                <div id="importance-list" class="importance-list"></div>
+                <dl id="dataset-meta" class="meta-list"></dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/tree_viz.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
