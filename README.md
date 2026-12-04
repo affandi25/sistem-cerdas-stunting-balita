@@ -12,6 +12,14 @@ Aplikasi Sistem Cerdas berbasis **Knowledge-Based Learning** dengan algoritma **
 - **Dataset:** `data/data_balita.csv` (120.999 data balita Indonesia, standar Permenkes RI No. 2/2020 & WHO).
 
 ## Cara Menjalankan
+
+### 1. Versi Streamlit (Sesuai Deploy Streamlit Community Cloud)
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+### 2. Versi Lokal Tanpa `pip install` (Python Standard Library)
 ```bash
 python app.py
 ```

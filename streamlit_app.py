@@ -132,7 +132,7 @@ def build_standalone_html() -> str:
         node_id: node.id,
         feature: node.feature,
         feature_label: labelMap[node.feature] || node.feature,
-        student_value: Number(val.toFixed(1)),
+        value: Number(val.toFixed(1)),
         threshold: node.threshold,
         condition_text: goLeft ? node.left_label : node.right_label,
         human_reason: formatHumanReason(node.feature, node.threshold, branch, val),

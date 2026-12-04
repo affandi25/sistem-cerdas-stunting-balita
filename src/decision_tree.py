@@ -280,7 +280,7 @@ class DecisionTreeKBS:
                     "node_id": node.node_id,
                     "feature": node.feature,
                     "feature_label": meta["label"],
-                    "student_value": round(val, 1),
+                    "value": round(val, 1),
                     "threshold": node.threshold,
                     "condition_text": self._format_condition(
                         node.feature, node.threshold, branch
